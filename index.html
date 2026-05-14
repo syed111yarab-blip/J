@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Hamsa🌕</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            background: #0b0e21; /* Same Dark Blue as video */
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .stars {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, #1a1e3a 0%, #0b0e21 100%);
+            z-index: -1;
+        }
+
+        .content { z-index: 10; position: relative; }
+
+        .main-title {
+            font-size: 3.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+        }
+
+        .timer-container {
+            margin-top: 20px;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px 30px;
+            border-radius: 50px;
+            display: inline-block;
+        }
+
+        #click-btn {
+            background: #ff4081;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            margin-top: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 64, 129, 0.5);
+            animation: pulse 1.5s infinite;
+            pointer-events: auto;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        canvas#tree {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+        }
+
+        .balloon-decor {
+            position: absolute;
+            font-size: 3rem;
+            top: 10%;
+            right: 10%;
+            opacity: 0.6;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+    <div class="balloon-decor">🎈</div>
+    <canvas id="tree"></canvas>
+
+    <div class="content">
+        <div style="font-size: 0.8rem; letter-spacing: 3px; color: #aaa;">THE WORLD GOT LUCKIER SINCE</div>
+        
+        <h1 class="main-title">HAMSA🌕</h1>
+
+        <div class="timer-container">
+            <span id="d">0</span> Days 
+            <span id="h">0</span> Hours 
+            <span id="m">0</span> Minutes
+        </div>
+
+        <br>
+        <button id="click-btn" onclick="startSurprise()">Click Me!</button>
+        
+        <div id="final-msg" style="display:none; margin-top:20px; color:#ffeb3b; font-style:italic;">
+            I’ll give you all the love that one can! ❤️
+        </div>
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="song.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const birthDate = new Date(2000, 5, 5); // June 5, 2000
+        const canvas = document.getElementById('tree');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        function updateTimer() {
+            const now = new Date();
+            const diff = now - birthDate;
+            document.getElementById('d').innerText = Math.floor(diff / 86400000);
+            document.getElementById('h').innerText = Math.floor((diff / 3600000) % 24);
+            document.getElementById('m').innerText = Math.floor((diff / 60000) % 60);
+        }
+
+        function drawTree(x, y, len, angle, branchWidth) {
+            ctx.beginPath();
+            ctx.save();
+            ctx.strokeStyle = "#fff";
+            ctx.lineWidth = branchWidth;
+            ctx.translate(x, y);
+            ctx.rotate(angle * Math.PI / 180);
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, -len);
+            ctx.stroke();
+
+            if (len < 15) {
+                // Heart Leaves
+                ctx.beginPath();
+                ctx.fillStyle = Math.random() > 0.5 ? "#ff4081" : "#ffffff";
+                ctx.arc(0, -len, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                return;
+            }
+
+            drawTree(0, -len, len * 0.75, angle + 20, branchWidth * 0.7);
+            drawTree(0, -len, len * 0.75, angle - 20, branchWidth * 0.7);
+            ctx.restore();
+        }
+
+        function startSurprise() {
+            document.getElementById('bgMusic').play();
+            document.getElementById('click-btn').style.display = 'none';
+            document.getElementById('final-msg').style.display = 'block';
+
+            // Draw the Heart Tree
+            drawTree(canvas.width / 2, canvas.height, 100, 0, 8);
+
+            // Same to Same Confetti Burst
+            var duration = 3 * 1000;
+            var end = Date.now() + duration;
+
+            (function frame() {
+              confetti({
+                particleCount: 2,
+                angle: 60,
+                spread: 55,
+                origin: { x: 0 },
+                colors: ['#ff4081', '#ffffff']
+              });
+              confetti({
+                particleCount: 2,
+                angle: 120,
+                spread: 55,
+                origin: { x: 1 },
+                colors: ['#ff4081', '#ffffff']
+              });
+
+              if (Date.now() < end) {
+                requestAnimationFrame(frame);
+              }
+            }());
+        }
+
+        setInterval(updateTimer, 1000);
+        updateTimer();
+    </script>
+</body>
+</html>
